@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 3D Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap');
+:root{--blue:#6daeff;--deep:#397bd5;--pale:#edf6ff;--ink:#294568}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#eaf5ff,#f5efff);font-family:'Kosugi Maru',sans-serif;color:var(--ink)}
+header{padding:18px 16px 12px;text-align:center}
+h1{margin:0;color:#397bd5;font-size:25px;letter-spacing:.04em}
+header p{margin:7px 0 0;font-size:12px;color:#6984a5}
+main{max-width:1100px;margin:auto;padding:10px 14px 30px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:14px}
+.panel{background:#ffffffd9;border:1px solid #d8e9ff;border-radius:20px;padding:14px;box-shadow:0 8px 24px #6e9fd51c}
+#stageWrap{position:relative}
+#stage{height:430px;width:100%;display:block;border-radius:15px;background:linear-gradient(#d9efff 0%,#f4f7ff 68%,#d8eaff 68%,#c6ddf5 100%);overflow:hidden}
+.hint{font-size:11px;color:#7890ad;margin:9px 2px 0}
+.status{position:absolute;left:24px;top:24px;background:#ffffffd9;padding:8px 12px;border-radius:20px;font-size:12px}
+.controls{display:grid;gap:12px}
+h2{font-size:15px;margin:0 0 10px;color:#397bd5}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+button{font-family:inherit;border:0;border-radius:12px;padding:11px 9px;background:#e7f2ff;color:#356cae;font-size:13px;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(.97);transform:translateY(-1px)}
+button.active{background:#5798ed;color:white;box-shadow:0 4px 12px #5798ed44}
+button.primary{background:#5798ed;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.person{border:1px solid #e1edfb;border-radius:14px;padding:10px;margin:8px 0;background:#fbfdff}
+.personHead{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:13px;margin-bottom:8px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:11px;color:#7188a5;margin-bottom:4px}
+input{width:100%;min-width:0;border:1px solid #d8e6f7;border-radius:9px;padding:9px;background:white;color:#294568;font:13px inherit}
+input[type=color]{height:38px;padding:3px}
+.rangeLine{display:flex;align-items:center;gap:10px}
+input[type=range]{padding:0;accent-color:#5798ed}
+.rangeLine span{font-size:12px;min-width:48px;text-align:right}
+.actionRow{display:flex;gap:8px;flex-wrap:wrap}
+.actionRow button{flex:1}
+#musicUrl{margin-top:7px}
+#musicPlayer{width:100%;margin-top:8px;height:34px}
+.small{font-size:10px;color:#8296ae;line-height:1.6}
+#toast{min-height:18px;font-size:11px;color:#5386c1;margin-top:7px}
+@media(max-width:760px){main{grid-template-columns:1fr}#stage{height:360px}.controls{grid-row:2}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><h1>♡ My 3D Simulator ♡</h1><p>人物を設定して、好きなシチュエーションを動かしてみよう</p></header>
+<main>
+<section class="panel" id="stageWrap">
+<div class="status" id="status">シミュレーションを選んでね</div>
+<div id="stage"></div>
+<div class="hint">画面をドラッグ：視点回転 ／ ホイール：ズーム ／ 距離スライダー：人物の間隔</div>
+</section>
+<section class="controls">
+<div class="panel">
+<h2>🎬 シミュレーション</h2>
+<div class="modes" id="modes">
+<button data-mode="wall">壁ドン</button><button data-mode="floor">床ドン</button>
+<button data-mode="hug">抱っこ</button><button data-mode="kiss">キス</button>
+<button data-mode="fight">喧嘩</button><button disabled>今後追加予定</button>
+</div>
+<div class="actionRow" style="margin-top:9px"><button class="primary" id="play">▶ 動かす</button><button id="reset">↺ リセット</button></div>
+<p class="small">※演出用のコミカルな3Dアニメーションです。喧嘩は接触しない安全な動きで表現します。</p>
+</div>
+<div class="panel">
+<h2>👤 人物の設定</h2>
+<div id="people"></div>
+<button class="primary" id="add">＋ 人物を追加</button>
+<p class="small">A・Bの2人からスタート。追加した人物はシーンにも表示されます。</p>
+</div>
+<div class="panel">
+<h2>↔ 人物同士の距離</h2>
+<div class="rangeLine"><input id="distance" type="range" min="1" max="8" step=".1" value="3.2"><span id="distanceVal">3.2 m</span></div>
+</div>
+<div class="panel">
+<h2>♫ 音楽を聴く</h2>
+<p class="small">音楽ファイルのURLを貼ると、シミュレーターを動かしながら再生できます。</p>
+<input id="musicUrl" type="url" placeholder="https://example.com/music.mp3">
+<div class="actionRow" style="margin-top:7px"><button class="primary" id="loadMusic">♪ 読み込む</button><button id="musicToggle">▶ 聴く</button></div>
+<audio id="musicPlayer" controls loop></audio>
+<p class="small">※自分が利用できる音源のURLを使ってね。GitHub Pagesでは音源ファイルをリポジトリに置いてもOK。</p>
+<div id="toast"></div>
+</div>
+</section>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xdceeff); scene.fog=new THREE.Fog(0xdceeff,15,35);
+const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.1,100);
+camera.position.set(7,6,10);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(stage.clientWidth,stage.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+const orbit=new OrbitControls(camera,renderer.domElement); orbit.target.set(0,1.2,0); orbit.enableDamping=true; orbit.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x9ab6d6,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(5,9,6); sun.castShadow=true; scene.add(sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xc8def4,roughness:.9})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const grid=new THREE.GridHelper(30,30,0x9dbde0,0xb5cde8); grid.position.y=.012; scene.add(grid);
+const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,5,10),new THREE.MeshStandardMaterial({color:0xb7d4f3,roughness:.85})); wall.position.set(-4,2.5,0); wall.receiveShadow=true; wall.castShadow=true; scene.add(wall);
+const mat=(color,roughness=.65)=>new THREE.MeshStandardMaterial({color,roughness});
+const sphere=(r,m)=>new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);
+const cyl=(r1,r2,h,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);
+let people=[{name:'A',height:165,color:'#65a9ff'},{name:'B',height:160,color:'#ff91bd'}];
+let actors=[],selected='wall',animating=false,animStart=0,animDuration=2600;
+const animations={wall:'壁ドン',floor:'床ドン',hug:'抱っこ',kiss:'キス',fight:'喧嘩'};
+function makeLimb(radius,length,material){const mesh=cyl(radius*.82,radius,length,material);mesh.castShadow=true;return mesh}
+function createActor(data,index){
+ const root=new THREE.Group(); const scale=data.height/165; root.scale.setScalar(scale);
+ const bodyMat=mat(data.color), skin=mat(0xffd7c2), dark=mat(0x35445e), white=mat(0xffffff), iris=mat(0x354c79);
+ const torso=cyl(.25,.32,.78,bodyMat); torso.position.y=1.12; root.add(torso);
+ const neck=cyl(.09,.09,.16,skin); neck.position.y=1.58; root.add(neck);
+ const head=sphere(.29,skin); head.position.y=1.88; head.scale.set(1,.99,.88); root.add(head);
+ const hair=sphere(.30,dark); hair.position.set(0,2.03,-.035); hair.scale.set(1,.55,.92); root.add(hair);
+ // front-facing eyes with highlights
+ [-1,1].forEach(side=>{const eye=sphere(.055,white);eye.position.set(side*.105,1.91,.245);eye.scale.set(1,1,.45);root.add(eye);
+ const pupil=sphere(.027,iris);pupil.position.set(side*.105,1.91,.269);root.add(pupil);
+ const glint=sphere(.009,white);glint.position.set(side*.095,1.925,.29);root.add(glint);});
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.065,.009,6,16,Math.PI),mat(0x9c5865));smile.position.set(0,1.79,.252);smile.rotation.z=Math.PI;root.add(smile);
+ // arms and legs with visible joints
+ const arms=[],legs=[];
+ [-1,1].forEach(side=>{const shoulder=sphere(.115,bodyMat);shoulder.position.set(side*.32,1.42,0);root.add(shoulder);
+ const upper=makeLimb(.085,.43,bodyMat);upper.position.set(side*.40,1.17,0);upper.rotation.z=-side*.12;root.add(upper);
+ const elbow=sphere(.075,skin);elbow.position.set(side*.43,.96,0);root.add(elbow);
+ const fore=makeLimb(.07,.42,bodyMat);fore.position.set(side*.45,.76,0);root.add(fore);
+ const hand=sphere(.09,skin);hand.position.set(side*.45,.53,.015);root.add(hand);arms.push({upper,fore,hand,side,shoulder});
+ const thigh=makeLimb(.105,.48,bodyMat);thigh.position.set(side*.14,.47,0);root.add(thigh);
+ const knee=sphere(.09,skin);knee.position.set(side*.14,.23,0);root.add(knee);
+ const shin=makeLimb(.085,.42,bodyMat);shin.position.set(side*.14,.11,.02);root.add(shin);
+ const foot=new THREE.Mesh(new THREE.BoxGeometry(.18,.11,.32),dark);foot.position.set(side*.14,.045,.12);foot.castShadow=true;root.add(foot);legs.push({thigh,shin,side});});
+ root.userData={arms,legs,torso,head,skin};scene.add(root);return root;
+}
+function rebuild(){actors.forEach(a=>scene.remove(a));actors=people.map(createActor);positionActors();}
+function positionActors(){const d=Number(document.getElementById('distance').value);actors.forEach((a,i)=>{a.position.set((i-(actors.length-1)/2)*d,0,0);a.rotation.y=i===0?Math.PI/2:-Math.PI/2;});}
+function renderPeople(){const box=document.getElementById('people');box.innerHTML='';people.forEach((p,i)=>{const el=document.createElement('div');el.className='person';el.innerHTML=`<div class="personHead"><span>${i===0?'A':i===1?'B':'人物 '+(i+1)}</span>${i>1?'<button data-remove="'+i+'" style="padding:5px 9px">削除</button>':''}</div><div class="fields"><div><label>名前</label><input data-i="${i}" data-key="name" value="${escapeHtml(p.name)}" maxlength="16"></div><div><label>身長（cm）</label><input data-i="${i}" data-key="height" type="number" min="80" max="230" value="${p.height}"></div><div><label>人物の色</label><input data-i="${i}" data-key="color" type="color" value="${p.color}"></div></div>`;box.appendChild(el);});}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('people').addEventListener('change',e=>{const i=Number(e.target.dataset.i),key=e.target.dataset.key;if(key){people[i][key]=key==='height'?Math.max(80,Math.min(230,Number(e.target.value)||165)):e.target.value;rebuild();}});
+document.getElementById('people').addEventListener('click',e=>{if(e.target.dataset.remove!==undefined){people.splice(Number(e.target.dataset.remove),1);renderPeople();rebuild();}});
+document.getElementById('add').onclick=()=>{if(people.length>=8){toast('人物は最大8人まで追加できます');return;}people.push({name:'人物'+(people.length+1),height:160,color:'#9c8cff'});renderPeople();rebuild();};
+const dist=document.getElementById('distance');dist.oninput=()=>{document.getElementById('distanceVal').textContent=Number(dist.value).toFixed(1)+' m';positionActors();};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{selected=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('status').textContent=animations[selected]+'シミュレーター';resetPose();});
+function resetPose(){animating=false;actors.forEach(a=>{a.rotation.set(0,0,0);a.position.y=0;a.userData.arms.forEach(x=>{x.upper.rotation.set(0,0,0);x.fore.rotation.set(0,0,0);});a.userData.legs.forEach(x=>{x.thigh.rotation.set(0,0,0);x.shin.rotation.set(0,0,0);});});positionActors();}
+document.getElementById('reset').onclick=resetPose;
+document.getElementById('play').onclick=()=>{if(actors.length<2){toast('人物を2人以上設定してね');return;}animating=true;animStart=performance.now();document.getElementById('status').textContent=animations[selected]+'を再生中…';};
+function pose(t){const a=actors[0],b=actors[1];if(!a||!b)return;const wave=Math.sin(t*Math.PI*2);
+ if(selected==='wall'){a.position.x=-1.25+wave*.12;b.position.x=1.2;a.userData.arms[1].upper.rotation.z=-1.1;a.userData.arms[1].fore.rotation.z=-1.35;a.userData.arms[1].hand.position.set(.62,1.55,-.12);a.rotation.y=.15;}
+ if(selected==='floor'){a.position.y=.1+Math.max(0,wave)*.08;b.position.y=.28;a.rotation.z=-.12;b.rotation.z=.10;a.userData.arms[0].upper.rotation.z=-1.5;a.userData.arms[1].upper.rotation.z=1.5;}
+ if(selected==='hug'){a.position.x=-.55;b.position.x=.55;a.userData.arms.forEach(x=>x.upper.rotation.z=-x.side*1.4);b.userData.arms.forEach(x=>x.upper.rotation.z=x.side*1.4);}
+ if(selected==='kiss'){a.position.x=-.48;b.position.x=.48;a.userData.head.rotation.x=-.12;b.userData.head.rotation.x=-.12;a.rotation.y=.2;b.rotation.y=-Math.PI-.2;}
+ if(selected==='fight'){a.position.x=-1.35+wave*.18;b.position.x=1.35-wave*.18;a.rotation.z=wave*.04;b.rotation.z=-wave*.04;a.userData.arms.forEach(x=>x.upper.rotation.z=x.side*.7);b.userData.arms.forEach(x=>x.upper.rotation.z=-x.side*.7);}
+}
+function animate(now){requestAnimationFrame(animate);if(animating){const elapsed=now-animStart,t=Math.min(1,elapsed/animDuration);pose(elapsed/650);if(t>=1){animating=false;document.getElementById('status').textContent=animations[selected]+' 完了';}}orbit.update();renderer.render(scene,camera);}requestAnimationFrame(animate);
+function onResize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}new ResizeObserver(onResize).observe(stage);
+function toast(s){document.getElementById('toast').textContent=s;}
+const audio=document.getElementById('musicPlayer');
+document.getElementById('loadMusic').onclick=()=>{const u=document.getElementById('musicUrl').value.trim();if(!u){toast('音楽ファイルのURLを入力してね');return;}audio.src=u;audio.load();toast('音源を読み込みました。再生ボタンを押してね');};
+document.getElementById('musicToggle').onclick=async()=>{if(audio.paused){try{await audio.play();document.getElementById('musicToggle').textContent='❚❚ 一時停止';toast('音楽を再生中♪');}catch(e){toast('音源URLを確認してね（MP3などに対応）');}}else{audio.pause();document.getElementById('musicToggle').textContent='▶ 聴く';}};
+renderPeople();rebuild();document.querySelector('[data-mode="wall"]').click();
+</script>
+</body>
+</html>
