@@ -43,61 +43,61 @@ input[type=range]{padding:0;accent-color:#5798ed}
 #toast{min-height:18px;font-size:11px;color:#5386c1;margin-top:7px}
 @media(max-width:760px){main{grid-template-columns:1fr}#stage{height:360px}.controls{grid-row:2}h1{font-size:22px}}
 </style>
-</head>
-<body>
-<header><h1>♡ My 3D Simulator ♡</h1><p>人物を設定して、好きなシチュエーションを動かしてみよう</p></header>
-<main>
-<section class="panel" id="stageWrap">
-<div class="status" id="status">シミュレーションを選んでね</div>
-<div id="stage"></div>
-<div class="hint">画面をドラッグ：視点回転 ／ ホイール：ズーム ／ 距離スライダー：人物の間隔</div>
-</section>
-<section class="controls">
-<div class="panel">
-<h2>🎬 シミュレーション</h2>
-<div class="modes" id="modes">
-<button data-mode="wall">壁ドン</button><button data-mode="floor">床ドン</button>
-<button data-mode="hug">抱っこ</button><button data-mode="kiss">キス</button>
-<button data-mode="fight">喧嘩</button><button disabled>今後追加予定</button>
-</div>
-<div class="actionRow" style="margin-top:9px"><button class="primary" id="play">▶ 動かす</button><button id="reset">↺ リセット</button></div>
-<p class="small">※演出用のコミカルな3Dアニメーションです。喧嘩は接触しない安全な動きで表現します。</p>
-</div>
-<div class="panel">
-<h2>👤 人物の設定</h2>
-<div id="people"></div>
-<button class="primary" id="add">＋ 人物を追加</button>
-<p class="small">A・Bの2人からスタート。追加した人物はシーンにも表示されます。</p>
-</div>
-<div class="panel">
-<h2>↔ 人物同士の距離</h2>
-<div class="rangeLine"><input id="distance" type="range" min="1" max="8" step=".1" value="3.2"><span id="distanceVal">3.2 m</span></div>
-</div>
-<div class="panel">
-<h2>♫ 音楽を聴く</h2>
-<p class="small">音楽ファイルのURLを貼ると、シミュレーターを動かしながら再生できます。</p>
-<input id="musicUrl" type="url" placeholder="https://example.com/music.mp3">
-<div class="actionRow" style="margin-top:7px"><button class="primary" id="loadMusic">♪ 読み込む</button><button id="musicToggle">▶ 聴く</button></div>
-<audio id="musicPlayer" controls loop></audio>
-<p class="small">※自分が利用できる音源のURLを使ってね。GitHub Pagesでは音源ファイルをリポジトリに置いてもOK。</p>
-<div id="toast"></div>
-</div>
-</section>
-</main>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+</head>​​
+<本文>
+< header > < h1 > ♡ My 3D Simulator ♡ </ h1 > < p >人物を設定して、好きな対決を試してみよう</ p > </ header >
+<メイン>
+< section  class = "panel"  id = " stageWrap">
+<div class="status" id="status">シミュレーションするね</div>div class="status" id="status">シミュレーションを選んでね</div>
+<div id="stage"></div>div id="stage"></div>
+<div class="hint">画面をポータル：視点回転 ／ ホイール：ズーム ／ 距離スライダー：人物の警戒</div>div class="hint">画面をドラッグ：視点回転 ／ ホイール：ズーム ／ 距離スライダー：人物の間隔</div>
+</section>section>
+<section class="controls">section class="controls">
+<div class="panel">div class="panel">
+<h2>🎬 サイクリング</h2>h2>🎬 シミュレーション</h2>
+<div class="modes" id="modes">div class="modes" id="modes">
+<button data-mode="wall">壁ドン</button><button data-mode="floor">床ドン</button>button data-mode="wall">壁ドン</button><button data-mode="floor">床ドン</button>
+<button data-mode="hug">抱っこ</button><button data-mode="kiss">キス</button>button data-mode="hug">抱っこ</button><button data-mode="kiss">キス</button>
+<button data-mode="fight">喧嘩</button><button unavailable>今後追加予定</button>button data-mode="fight">喧嘩</button><button disabled>今後追加予定</button>
+</div>div>
+<div class="actionRow" style="margin-top:9px"><button class="primary" id="play">▶ 移動</button><button id="reset">↺ リセット</button></div>div class="actionRow" style="margin-top:9px"><button class="primary" id="play">▶ 動かす</button><button id="reset">↺ リセット</button></div>
+<p class="small">※演出用のコミカルな3Dアニメーションです。喧嘩は接触しない安全な動きで表現します。</p>p class="small">※演出用のコミカルな3Dアニメーションです。喧嘩は接触しない安全な動きで表現します。</p>
+</div>div>
+<div class="panel">div class="panel">
+<h2>👤人物の設定</h2>h2>👤 人物の設定</h2>
+<div id="people"></div>div id="people"></div>
+<button class="primary" id="add">＋人物を追加</button>button class="primary" id="add">＋ 人物を追加</button>
+<p class="small">A・Bの2人からスタート。追加された人物はシーンにも含まれています。</p>p class="small">A・Bの2人からスタート。追加した人物はシーンにも表示されます。</p>
+</div>div>
+<div class="panel">div class="panel">
+<h2>↔ 人物同士の距離</h2>h2>↔ 人物同士の距離</h2>
+<div class="rangeLine"><input id="distance" type="range" min="1" max="8" step=".1" value="3.2"><span id="distanceVal">3.2 m</span></div>div class="rangeLine"><input id="distance" type="range" min="1" max="8" step=".1" value="3.2"><span id="distanceVal">3.2 m</span></div>
+</div>div>
+<div class="panel">div class="panel">
+<h2>♫ ウォーキング</h2>h2>♫ 音楽を聴く</h2>
+<p class="small">音楽ファイルのURLを貼ると、ビデオーを流しながら再生できます。</p>p class="small">音楽ファイルのURLを貼ると、シミュレーターを動かしながら再生できます。</p>
+<input id="musicUrl" type="url" placeholder="https://example.com/music.mp3">input id="musicUrl" type="url" placeholder="https://example.com/music.mp3">
+<div class="actionRow" style="margin-top:7px"><button class="primary" id="loadMusic">♪ 読み込む</button><button id="musicToggle">▶ 聴く</button></div>div class="actionRow" style="margin-top:7px"><button class="primary" id="loadMusic">♪ 読み込む</button><button id="musicToggle">▶ 聴く</button></div>
+<audio id="musicPlayer" controls loop></audio>audio id="musicPlayer" controls loop></audio>
+<p class="small">※自分が利用できる音源のURLを使ってね。GitHub Pagesでは音源ファイルをリポジトリに置いてもOK。p class="small">※自分が利用できる音源のURLを使ってね。GitHub Pagesでは音源ファイルをリポジトリに置いてもOK。</p>
+<div id="toast"></div>div id="toast"></div>
+</div>div>
+</section>section>
+</main>main>
+<script type="module">script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'; * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js'; {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 
-const stage=document.getElementById('stage');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0xdceeff); scene.fog=new THREE.Fog(0xdceeff,15,35);
-const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.1,100);
-camera.position.set(7,6,10);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(stage.clientWidth,stage.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-stage.appendChild(renderer.domElement);
-const orbit=new OrbitControls(camera,renderer.domElement); orbit.target.set(0,1.2,0); orbit.enableDamping=true; orbit.maxPolarAngle=Math.PI*.49;
-scene.add(new THREE.HemisphereLight(0xffffff,0x9ab6d6,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(5,9,6); sun.castShadow=true; scene.add(sun);
+const stage=document.getElementById('stage'); stage=document.getElementById('stage');
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xdceeff); scene.fog = new THREE.Fog(0xdceeff, 15, 35); scene=new THREE.Scene(); scene.background=new THREE.Color(0xdceeff); scene.fog=new THREE.Fog(0xdceeff,15,35);
+const camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.1,100); camera=new THREE.PerspectiveCamera(42,stage.clientWidth/stage.clientHeight,.1,100);
+camera.position.set(7,6,10);.position.set(7,6,10);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(stage.clientWidth,stage.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(stage.clientWidth,stage.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);.appendChild(renderer.domElement);
+const orbit = new OrbitControls(camera, renderer.domElement); orbit.target.set(0, 1.2, 0); orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.49; orbit=new OrbitControls(camera,renderer.domElement); orbit.target.set(0,1.2,0); orbit.enableDamping=true; orbit.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x9ab6d6,2));.add(new THREE.HemisphereLight(0xffffff,0x9ab6d6,2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(5, 9, 6); sun.castShadow = true; scene.add(sun); sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(5,9,6); sun.castShadow=true; scene.add(sun);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xc8def4,roughness:.9})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
 const grid=new THREE.GridHelper(30,30,0x9dbde0,0xb5cde8); grid.position.y=.012; scene.add(grid);
 const wall=new THREE.Mesh(new THREE.BoxGeometry(.22,5,10),new THREE.MeshStandardMaterial({color:0xb7d4f3,roughness:.85})); wall.position.set(-4,2.5,0); wall.receiveShadow=true; wall.castShadow=true; scene.add(wall);
